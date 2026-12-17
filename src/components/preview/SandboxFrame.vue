@@ -10,6 +10,7 @@ function initialize() {
 </script>
 
 <template>
+  <!-- Vue의 submit 이벤트를 허용하고 실제 전송은 sandboxDocument의 form-action 'none'으로 차단합니다. -->
   <iframe ref="frame" class="sandbox-frame" :title="title" :srcdoc="sandboxDocument"
-    :sandbox="allowDownloads ? 'allow-scripts allow-downloads' : 'allow-scripts'" referrerpolicy="no-referrer" @load="initialize" />
+    :sandbox="allowDownloads ? 'allow-scripts allow-forms allow-downloads' : 'allow-scripts allow-forms'" referrerpolicy="no-referrer" @load="initialize" />
 </template>
