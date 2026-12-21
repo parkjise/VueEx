@@ -52,7 +52,14 @@ Vite가 출력한 주소에서 `/VueEx/` 경로를 엽니다. 검색 창은 macO
 
 `src/data/exercises/<category>/index.js`에서 문제 정의와 정답 템플릿을 관리합니다. 카테고리 모듈의 기본 내보내기에 `defineExercise()`로 만든 문제를 더하면 카탈로그, 검색 및 관련 문제 탐색에 반영됩니다. 기존 문제의 ID와 slug는 저장된 학습 기록 및 공유 URL에 사용합니다.
 
-`npm test`는 고유 ID, 경로, 필수 학습 데이터 및 검색 일치를 확인한 다음, 각 문제의 시작 SFC와 두 정답을 컴파일하고 서버 렌더링합니다. 상호작용은 대표 문제에서 브라우저로 검증합니다.
+`npm test`는 고유 ID, 경로, 필수 학습 데이터 및 검색 일치를 확인한 다음, 각 문제의 시작 SFC와 두 정답을 컴파일하고 서버 렌더링합니다. 미니 프로젝트 10개의 주요 동작은 Chrome과 Playwright로 별도 검증할 수 있습니다. Chrome이 설치된 환경에서 개발 서버를 실행하고 다른 터미널에서 다음 명령을 실행하세요.
+
+```sh
+npm install --no-save --package-lock=false playwright
+node scripts/projects.cjs
+```
+
+개발 서버 주소가 기본값과 다르면 `node scripts/projects.cjs http://127.0.0.1:5174/VueEx/`처럼 주소를 지정하세요. 미리보기의 입력과 변경 사항은 전체 화면을 오갈 때 유지되며, 초기화하거나 페이지를 새로고침하면 예제 데이터로 돌아갑니다.
 
 ## GitHub Pages
 

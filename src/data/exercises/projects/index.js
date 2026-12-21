@@ -7,7 +7,7 @@ const rows = [
     '항목 이름이나 배열 길이를 고유 ID로 쓰지 마세요.', '마감일과 필터별 개수, 브라우저 저장 기능을 추가하세요.',
     { data:{ draft:'',items:[{id:1,title:'실습 노트 읽기',done:false},{id:2,title:'탭 구현',done:true}],filter:'전체',next:3 },
       computed:{ visible:'() { return ctx.items.filter(item => ctx.filter === "전체" || item.done === (ctx.filter === "완료")) }', remaining:'() { return ctx.items.filter(item=>!item.done).length }' },
-      methods:{ add:'() { const title=ctx.draft.trim();if(!title)return;ctx.items.push({id:ctx.next++,title,done:false});ctx.draft="" }', remove:'(id){ctx.items=ctx.items.filter(item=>item.id!==id)}' },
+      methods:{ add:'() { const title=ctx.draft.trim();if(!title)return;ctx.items.unshift({id:ctx.next++,title,done:false});if(ctx.filter==="완료")ctx.filter="전체";ctx.draft="" }', remove:'(id){ctx.items=ctx.items.filter(item=>item.id!==id)}' },
       template:`<form @submit.prevent="add"><label>새 할 일 <input v-model="$draft$" required></label><button>등록</button></form>
 <label>보기 <select v-model="$filter$"><option>전체</option><option>미완료</option><option>완료</option></select></label>
 <p role="status">남은 할 일: {{ remaining }}</p><ul v-if="visible.length">
@@ -23,7 +23,7 @@ const rows = [
       methods:{
         open:'(post) { ctx.current=post.id;ctx.view="detail" }',
         compose:'(post) { ctx.current=post?.id ?? 0;ctx.subject=post?.title ?? "";ctx.draft=post?.body ?? "";ctx.view="form" }',
-        save:'() { const title=ctx.subject.trim(), body=ctx.draft.trim();if(!title||!body)return;if(!ctx.current){ctx.current=ctx.next++;ctx.posts.push({id:ctx.current,title,body})}else{ctx.posts=ctx.posts.map(post=>post.id===ctx.current?{...post,title,body}:post)}ctx.view="detail" }',
+        save:'() { const title=ctx.subject.trim(), body=ctx.draft.trim();if(!title||!body)return;if(!ctx.current){ctx.current=ctx.next++;ctx.posts.unshift({id:ctx.current,title,body})}else{ctx.posts=ctx.posts.map(post=>post.id===ctx.current?{...post,title,body}:post)}if(!title.includes(ctx.query.trim()))ctx.query="";ctx.view="detail" }',
         remove:'() { ctx.posts=ctx.posts.filter(post=>post.id!==ctx.current);ctx.current=0;ctx.view="list" }',
       },
       template:`<section v-if="$view$ === 'list'"><h2>게시판</h2><label>제목 검색 <input type="search" v-model="$query$"></label>
@@ -32,7 +32,7 @@ const rows = [
 <article v-else-if="$view$ === 'detail' && selected"><h2>{{ selected.title }}</h2><p>{{ selected.body }}</p>
   <button @click="$view$ = 'list'">목록</button> <button @click="compose(selected)">수정</button> <button @click="remove">삭제</button></article>
 <form v-else @submit.prevent="save"><label>제목 <input v-model="$subject$" required></label><label>내용 <textarea v-model="$draft$" required></textarea></label>
-  <button>저장</button> <button type="button" @click="$view$ = 'list'">취소</button></form>` }],
+  <button :disabled="!$subject$.trim() || !$draft$.trim()">저장</button> <button type="button" @click="$view$ = 'list'">취소</button></form>` }],
   ['shopping','쇼핑몰 장바구니','재고 · 수량 · 배송비','상품 선택, 수량 변경과 주문 요약을 한 화면에서 처리합니다.',
     '재고까지만 상품을 담고 소계를 확인하세요. 배송비 무료 기준과 수량 삭제를 검증하세요.',
     '상품 ID별 수량을 저장하고 상품의 단가와 재고를 합쳐 소계와 배송비를 계산합니다.',
@@ -81,7 +81,7 @@ const rows = [
       methods:{ add:'() { const title=ctx.title.trim();if(!title)return;ctx.rows.push({id:ctx.next++,title,owner:"",state:"접수"});ctx.title="" }', advance:'(row) { if(row.state==="접수"&&!row.owner){ctx.message="담당자를 먼저 선택하세요.";return}if(row.state==="접수")row.state="처리 중";else if(row.state==="처리 중")row.state="완료";ctx.message=row.title+" 상태: "+row.state }' },
       template:`<form @submit.prevent="add"><label>업무 제목 <input v-model="$title$" required></label><button>접수</button></form>
 <p role="status">{{ $message$ }}</p><article v-for="row in $rows$" :key="row.id"><h3>{{ row.title }}</h3><p>{{ row.state }}</p>
-  <label>담당자 <select v-model="row.owner" :disabled="row.state === '완료'"><option value="">미지정</option><option>지우</option><option>민호</option></select></label>
+  <label>담당자 <select v-model="row.owner" :disabled="row.state === '완료'"><option value="" :disabled="row.state !== '접수'">미지정</option><option>지우</option><option>민호</option></select></label>
   <button :disabled="row.state === '완료'" @click="advance(row)">{{ row.state === '접수' ? '처리 시작' : row.state === '처리 중' ? '완료 처리' : '완료됨' }}</button></article>` }],
   ['cms','CMS 콘텐츠 관리','미리보기 · 게시 버전','초안을 입력하고 미리보기, 게시 및 공개 철회로 이어지는 콘텐츠 흐름을 구현합니다.',
     '초안을 게시하고 변경해도 기존 공개 버전이 유지되는지 확인하세요. 공개를 철회해 보세요.',

@@ -1,6 +1,8 @@
 .preview__stage { position: relative; overflow: hidden; margin-inline: auto; }
 .preview__stage .sandbox-frame { position: absolute; inset: 0 auto auto 0; transform-origin: top left; }
-.preview .modal { width: min(96vw, 1024px); }
+.preview__dialog:modal { width: min(96vw, 1024px); }
+.preview__dialog:not(:modal) { position: static; width: 100%; margin: 0; border: 0; }
+.preview__dialog:not(:modal) .modal__header { display: none; }
 .app-checkbox { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--muted); font-size: .84rem; }
 .app-checkbox input { accent-color: var(--accent); }
 .sidebar__lessons { margin: 1px 0 5px 17px; padding-left: 5px; border-left: 1px solid var(--line); }
