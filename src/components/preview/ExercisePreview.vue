@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Maximize2, Monitor, RotateCcw, Smartphone, Tablet, X } from 'lucide-vue-next'
 import AppTooltip from '../common/AppTooltip.vue'
 import PreviewViewport from './PreviewViewport.vue'
@@ -21,6 +21,13 @@ function collapse() {
   preview.value.close()
   preview.value.open = true
 }
+function handleEscape(event) {
+  if (event.data?.type !== 'vueex-escape' || !preview.value?.matches(':modal')) return
+  if (event.source === preview.value.querySelector('iframe')?.contentWindow) collapse()
+}
+onMounted(() => window.addEventListener('message', handleEscape))
+onBeforeUnmount(() => window.removeEventListener('message', handleEscape))
+
 const payload = computed(() => {
   try { return compileExercise(props.exercise.previewSource ?? props.exercise.solutions.compositionApi) }
   catch (error) { return { error: error.message } }

@@ -12,6 +12,12 @@ function report(error) {
 }
 window.addEventListener('error', event => report(event.error || event.message));
 window.addEventListener('unhandledrejection', event => report(event.reason));
+window.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.isComposing || document.querySelector('dialog:modal')) return;
+  queueMicrotask(() => {
+    if (!event.defaultPrevented) parent.postMessage({ type: 'vueex-escape' }, '*');
+  });
+});
 window.addEventListener('message', function start(event) {
   if (event.source !== parent || event.data?.type !== 'vueex-run') return;
   window.removeEventListener('message', start);

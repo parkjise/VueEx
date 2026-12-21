@@ -12,6 +12,7 @@ async function run(browser) {
   const fill = (value, selector = 'input') => find(selector).fill(value)
   const select = (value, selector = 'select') => find(selector).selectOption(value)
   const check = async (value, selector = 'body') => {
+    await find(selector).filter({ hasText: value }).first().waitFor()
     const text = await find(selector).innerText()
     assert.ok(text.includes(value), JSON.stringify({ value, text }))
   }
@@ -45,6 +46,9 @@ async function run(browser) {
     await check('다른 글', 'ul')
     await page.getByRole('button', { name: '닫기', exact: true }).click()
     await check('다른 글', 'ul')
+    await page.getByRole('button', { name: '전체 화면으로 보기' }).click()
+    await find('input').press('Escape')
+    await page.locator('.preview__dialog:modal').waitFor({ state: 'detached' })
     await fill('다른')
     await count('li', 1)
     await click('다른 글')
